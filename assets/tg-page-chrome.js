@@ -158,3 +158,58 @@
 
     updateFooterState();
 })();
+
+(function initTgAnchorSmoothScroll() {
+    // Native smooth scrolling for in-page anchors, restoring the behavior that
+    // previously lived in tg-smooth-scroll.js (removed with Lenis).
+    if (window.TGSmoothScroll?.lenis) {
+        return;
+    }
+
+    const HEADER_CLEARANCE = 80;
+    // Padded destination/country sections: land on content, not empty top padding.
+    const PADDED_SECTION_SELECTOR = [
+        ".destination-atlas",
+        ".destination-places",
+        ".regions-section",
+        ".country-map-section",
+    ].join(", ");
+
+    const REDUCE_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    const navScrollTop = (target) => {
+        let top = window.scrollY + target.getBoundingClientRect().top - HEADER_CLEARANCE;
+        if (target.matches(PADDED_SECTION_SELECTOR)) {
+            const pad = Number.parseFloat(window.getComputedStyle(target).paddingTop) || 0;
+            // Skip half the top padding so content is in view without overshooting.
+            top += pad * 0.5;
+        }
+        return Math.max(0, top);
+    };
+
+    document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+        anchor.addEventListener("click", (event) => {
+            const id = anchor.getAttribute("href");
+            if (!id || id === "#" || id.length < 2) {
+                return;
+            }
+            const target = document.querySelector(id);
+            if (!target) {
+                return;
+            }
+            event.preventDefault();
+            if (anchor.classList.contains("skip-link")) {
+                target.scrollIntoView({
+                    behavior: REDUCE_MOTION ? "auto" : "smooth",
+                    block: "start",
+                });
+                requestAnimationFrame(() => target.focus({ preventScroll: true }));
+                return;
+            }
+            window.scrollTo({
+                top: navScrollTop(target),
+                behavior: REDUCE_MOTION ? "auto" : "smooth",
+            });
+        });
+    });
+})();

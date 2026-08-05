@@ -13,8 +13,6 @@
     <link rel="stylesheet" href="../../assets/tg-modern-polish.css">
     <link rel="stylesheet" href="../../assets/tg-editorial-chrome.css">
     <link rel="stylesheet" href="../../assets/tg-destination-page-v3.css">
-    <script defer src="../../assets/lenis.min.js"></script>
-    <script defer src="../../assets/tg-smooth-scroll.js"></script>
     <link rel="preload" as="image" href="images/valladolid_hero.avif" type="image/avif" fetchpriority="high">
     <script defer src="../../assets/leaflet/leaflet.js"></script>
 </head>
@@ -42,7 +40,7 @@
     </header>
     <main id="main-content" tabindex="-1">
         <section class="destination-hero" aria-labelledby="destination-title">
-            <img class="destination-hero__media" data-destination-hero-image src="images/valladolid_hero.avif" alt="" width="1600" height="1067" fetchpriority="high" decoding="sync">
+            <img class="destination-hero__media" data-destination-hero-image src="images/valladolid_hero.avif" alt="" width="1600" height="1067" fetchpriority="high" decoding="async">
             <div class="destination-hero__shade" aria-hidden="true"></div>
             <div class="page-shell destination-hero__content">
                 <button
@@ -130,7 +128,7 @@
                             >
                             <p class="places-explorer__meta"><strong data-places-count>10</strong> of 10 shown</p>
                         </div>
-                        <ul class="places-explorer__list" role="listbox" aria-label="Places in Valladolid" data-places-list data-lenis-prevent data-tg-scroll-surface>
+                        <ul class="places-explorer__list" role="listbox" aria-label="Places in Valladolid" data-places-list>
                     <li>
                         <button
                             type="button"

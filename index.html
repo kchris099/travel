@@ -200,6 +200,15 @@
             -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 78%, rgba(0,0,0,.96) 84%, rgba(0,0,0,.7) 91%, transparent 100%);
             mask-image: linear-gradient(to bottom, #000 0%, #000 78%, rgba(0,0,0,.96) 84%, rgba(0,0,0,.7) 91%, transparent 100%);
         }
+        /* The filter stays on this wrapper (static) so the scroll-driven drift
+         * animation below runs on a filter-free layer. On Windows Chrome, a
+         * filter on the same element as a scroll-timeline animation causes
+         * per-frame re-rasterization and visible hero-image flicker. */
+        .hero__media-frame {
+            position: absolute;
+            inset: 0;
+            filter: saturate(.72) contrast(1.07) brightness(.84);
+        }
         .hero__bg {
             position: absolute;
             inset: 0;
@@ -207,7 +216,6 @@
             height: 106%;
             object-fit: cover;
             object-position: center 48%;
-            filter: saturate(.72) contrast(1.07) brightness(.84);
             transform: scale(1.025);
         }
         .hero__overlay-top {
@@ -916,9 +924,9 @@
         #scrollTopBtn i { line-height: 1; }
 
         /* Progressive enhancement */
-        @supports (content-visibility: auto) {
-            #map, #ethos { content-visibility: auto; contain-intrinsic-size: auto 820px; }
-        }
+        /* content-visibility: auto was removed from #map/#ethos: the 820px
+         * contain-intrinsic-size under-estimated both sections, so the document
+         * height jumped when each rendered on first scroll (scrollbar flicker). */
         @keyframes hero-drift {
             from { transform: scale(1.025) translateY(0); }
             to { transform: scale(1.075) translateY(2.5%); }
@@ -1094,10 +1102,12 @@
     <!-- Hero / Search -->
     <section class="hero grain" id="search" aria-label="Search destinations">
         <div class="hero__media" aria-hidden="true">
-            <img src="assets/images/hero-fjord-dawn.avif"
-                 alt=""
-                 class="hero__bg" width="1920" height="1200"
-                 fetchpriority="high" decoding="async">
+            <div class="hero__media-frame">
+                <img src="assets/images/hero-fjord-dawn.avif"
+                     alt=""
+                     class="hero__bg" width="1920" height="1200"
+                     fetchpriority="high" decoding="async">
+            </div>
             <div class="hero__overlay-top"></div>
             <div class="hero__overlay-bottom"></div>
             <div class="hero__overlay-blend"></div>
@@ -1123,7 +1133,7 @@
                            aria-autocomplete="list" aria-controls="search-results-list"
                            aria-expanded="false">
                 </div>
-                <div id="search-results" class="search-results frosted-panel hidden" data-lenis-prevent data-tg-scroll-surface aria-label="Search suggestions" aria-live="polite">
+                <div id="search-results" class="search-results frosted-panel hidden" aria-label="Search suggestions" aria-live="polite">
                     <ul id="search-results-list" role="listbox" style="list-style:none;margin:0;padding:0.25rem 0;"></ul>
                 </div>
             </div>
@@ -1273,8 +1283,6 @@
     </script>
     <script src="assets/world.js"></script>
     <script src="assets/homepage-activation.js"></script>
-    <script src="assets/lenis.min.js"></script>
-    <script src="assets/tg-smooth-scroll.js"></script>
     <script>
         const travelData = {
             "Africa": [
@@ -2347,6 +2355,27 @@
             syncHeroStats();
         };
 
+        // Build the world map just before it scrolls into view instead of at
+        // parse time: jsVectorMap creates ~200 SVG regions, and deferring that
+        // work keeps the initial load light on slower laptops (same pattern as
+        // country-map.js lazyRender). #world-map has a fixed CSS height, so the
+        // panel never shifts when the map renders.
+        const initMapWhenNear = () => {
+            const mapSection = document.getElementById('map');
+            if (!mapSection || !('IntersectionObserver' in window)) {
+                setupMap();
+                return;
+            }
+            const mapObserver = new IntersectionObserver((entries) => {
+                if (!entries.some((entry) => entry.isIntersecting)) {
+                    return;
+                }
+                mapObserver.disconnect();
+                setupMap();
+            }, { rootMargin: '600px 0px' });
+            mapObserver.observe(mapSection);
+        };
+
         let pageInitialized = false;
         const initializePage = () => {
             if (pageInitialized) {
@@ -2355,7 +2384,7 @@
             pageInitialized = true;
             initApp();
             setupSearch();
-            setupMap();
+            initMapWhenNear();
             
             if (!window.TGSmoothScroll) {
                 const scrollTopBtn = document.getElementById('scrollTopBtn');

@@ -31,9 +31,13 @@ body.tg-country-v2 .hero-frame {
     min-height: 0;
     overflow: hidden;
     background: transparent;
+    /* Filter stays on the static frame, not the animated img: on Windows
+     * Chrome, a filter on the same element as a scroll-timeline drift
+     * animation forces per-frame re-rasterization and hero-image flicker. */
+    filter: saturate(.63) contrast(1.08) brightness(.63);
 }
 body.tg-country-v2 .hero-frame--left-top { grid-column: 1; grid-row: 1; }
-body.tg-country-v2 .hero-frame--center { grid-column: 2; grid-row: 1; }
+body.tg-country-v2 .hero-frame--center { grid-column: 2; grid-row: 1; filter: saturate(.68) contrast(1.06) brightness(.72); }
 body.tg-country-v2 .hero-frame--right-top { grid-column: 3; grid-row: 1; }
 body.tg-country-v2 .hero-frame--left-bottom,
 body.tg-country-v2 .hero-frame--right-bottom { display: none; }
@@ -61,10 +65,9 @@ body.tg-country-v2 .hero-frame img {
     height: 106%;
     object-fit: cover;
     background-color: transparent;
-    filter: saturate(.63) contrast(1.08) brightness(.63);
     transform: scale(1.035);
 }
-body.tg-country-v2 .hero-frame--center img { object-position: 54% center; filter: saturate(.68) contrast(1.06) brightness(.72); }
+body.tg-country-v2 .hero-frame--center img { object-position: 54% center; }
 body.tg-country-v2 .hero-frame--left-top img { object-position: 52% center; }
 body.tg-country-v2 .hero-frame--right-top img { object-position: 50% center; }
 body.tg-country-v2 .hero-mosaic::before,
