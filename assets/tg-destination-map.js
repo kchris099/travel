@@ -146,11 +146,65 @@
         });
     }
 
+    function bindDesktopCtrlWheelZoom(map, frame) {
+        if (!map || !frame || map._tgCtrlWheelZoomBound) {
+            return;
+        }
+
+        map._tgCtrlWheelZoomBound = true;
+        map.scrollWheelZoom?.disable();
+
+        let pendingDeltaY = 0;
+        let pendingPoint = null;
+        let wheelFrame = 0;
+
+        const flushWheelZoom = () => {
+            wheelFrame = 0;
+            if (!pendingDeltaY || !pendingPoint) {
+                return;
+            }
+
+            const deltaY = pendingDeltaY;
+            pendingDeltaY = 0;
+            const zoomDelta = -(deltaY / 100) * (map.options.zoomDelta || 1);
+            const nextZoom = map.getZoom() + zoomDelta;
+
+            // Leaflet's default wheel handler is disabled above. Applying one
+            // update per animation frame avoids stacking zoom animations.
+            map.setZoomAround(pendingPoint, nextZoom, { animate: false });
+
+            if (pendingDeltaY) {
+                wheelFrame = window.requestAnimationFrame(flushWheelZoom);
+            }
+        };
+
+        frame.addEventListener("wheel", (event) => {
+            if (!event.ctrlKey && !event.metaKey) {
+                return;
+            }
+
+            event.preventDefault();
+            const deltaMultiplier = event.deltaMode === 1
+                ? 16
+                : event.deltaMode === 2
+                    ? frame.clientHeight
+                    : 1;
+            pendingDeltaY += event.deltaY * deltaMultiplier;
+            pendingPoint = map.mouseEventToContainerPoint(event);
+
+            if (!wheelFrame) {
+                wheelFrame = window.requestAnimationFrame(flushWheelZoom);
+            }
+        }, { passive: false });
+    }
+
     function bindMobileScrollGuard(map, frameId) {
         const frame = document.getElementById(frameId);
         if (!map || !frame) {
             return;
         }
+
+        bindDesktopCtrlWheelZoom(map, frame);
 
         const mq = window.matchMedia(MOBILE_QUERY);
         let active = false;
@@ -375,6 +429,7 @@
 
     window.TGDestinationMap = {
         attachViewResetControl,
+        bindDesktopCtrlWheelZoom,
         bindHeroParallax,
         bindMobileScrollGuard,
         fitToLocations,

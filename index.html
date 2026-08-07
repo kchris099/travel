@@ -96,7 +96,7 @@
         }
         .skip-link:focus { transform: none; }
         .page-shell {
-            width: min(100%, 1480px);
+            width: min(100%, 1280px);
             margin-inline: auto;
             padding-inline: clamp(1.25rem, 4vw, 4rem);
         }
@@ -115,7 +115,7 @@
             border: 0;
         }
         .header-glass__inner {
-            width: min(100%, 1480px);
+            width: min(100%, 1280px);
             min-height: 4rem;
             margin-inline: auto;
             padding: .5rem .75rem .5rem 1rem;
@@ -234,7 +234,7 @@
         .hero__content {
             position: relative;
             z-index: 2;
-            width: min(100%, 1480px);
+            width: min(100%, 1280px);
             min-height: max(720px, 100svh);
             margin-inline: auto;
             padding: clamp(8.5rem, 14vh, 11rem) clamp(1.25rem, 4vw, 4rem) clamp(4.5rem, 8vh, 6.5rem);
@@ -2270,6 +2270,66 @@
             syncWorldMapZoomControls();
         };
 
+        const setupWorldMapWheelZoom = () => {
+            const mapRoot = document.getElementById('world-map');
+            if (!mapRoot || mapRoot.dataset.ctrlWheelZoom === 'true') {
+                return;
+            }
+
+            mapRoot.dataset.ctrlWheelZoom = 'true';
+            let pendingDeltaY = 0;
+            let pendingPointX = 0;
+            let pendingPointY = 0;
+            let wheelFrame = 0;
+
+            const flushWheelZoom = () => {
+                wheelFrame = 0;
+                if (!worldMapInstance || pendingDeltaY === 0) {
+                    return;
+                }
+
+                const deltaY = pendingDeltaY;
+                pendingDeltaY = 0;
+                const zoomStep = worldMapInstance.params.zoomStep || 1.5;
+                const factor = Math.pow(zoomStep, -deltaY / 100);
+
+                // Coalesce high-frequency wheel events and skip the library's
+                // per-event interval animation to avoid stacking animations.
+                worldMapInstance._setScale(
+                    worldMapInstance.scale * factor,
+                    pendingPointX,
+                    pendingPointY,
+                    false,
+                    false,
+                );
+
+                if (pendingDeltaY !== 0) {
+                    wheelFrame = window.requestAnimationFrame(flushWheelZoom);
+                }
+            };
+
+            mapRoot.addEventListener('wheel', (event) => {
+                if (!worldMapInstance || (!event.ctrlKey && !event.metaKey)) {
+                    return;
+                }
+
+                event.preventDefault();
+                const bounds = mapRoot.getBoundingClientRect();
+                const deltaMultiplier = event.deltaMode === 1
+                    ? 16
+                    : event.deltaMode === 2
+                        ? mapRoot.clientHeight
+                        : 1;
+                pendingDeltaY += event.deltaY * deltaMultiplier;
+                pendingPointX = event.clientX - bounds.left;
+                pendingPointY = event.clientY - bounds.top;
+
+                if (!wheelFrame) {
+                    wheelFrame = window.requestAnimationFrame(flushWheelZoom);
+                }
+            }, { passive: false });
+        };
+
         const setupMap = () => {
             if (typeof jsVectorMap === 'undefined') {
                 renderMapFallback();
@@ -2284,7 +2344,7 @@
                 selector: '#world-map',
                 map: 'world',
                 backgroundColor: 'transparent',
-                zoomOnScroll: true,
+                zoomOnScroll: false,
                 zoomButtons: false,
                 regionStyle: NEWINDEX_MAP_REGION_STYLE,
                 selectedRegions: Object.keys(availableGuides),
@@ -2346,6 +2406,7 @@
             });
             TGActivation.registerMap(worldMapInstance, markerEntries);
             setupWorldMapZoomControls();
+            setupWorldMapWheelZoom();
             TGActivation.syncMapMarkerSizesForZoom();
         };
 
@@ -2463,6 +2524,15 @@
                 document.querySelectorAll('.reveal').forEach((el) => el.classList.add('is-in'));
             }
 
+            const scrollToPageAnchor = (target) => {
+                const headerOffset = (header?.getBoundingClientRect().height || 0) + 16;
+                const targetTop = target.getBoundingClientRect().top + window.scrollY;
+                window.scrollTo({
+                    top: Math.max(0, targetTop - headerOffset),
+                    behavior: 'smooth',
+                });
+            };
+
             document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
                 anchor.addEventListener('click', (event) => {
                     const id = anchor.getAttribute('href');
@@ -2471,7 +2541,7 @@
                     if (!target) return;
                     if (anchor.classList.contains('skip-link')) {
                         event.preventDefault();
-                        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        scrollToPageAnchor(target);
                         requestAnimationFrame(() => target.focus({ preventScroll: true }));
                         return;
                     }
@@ -2479,7 +2549,7 @@
                         return;
                     }
                     event.preventDefault();
-                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    scrollToPageAnchor(target);
                 });
             });
         })();

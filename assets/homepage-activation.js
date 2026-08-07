@@ -130,7 +130,6 @@
             mapInstance = map;
             mapMarkerEntries = markerEntries || this.buildMapMarkerEntries();
             mapMarkerCount = mapMarkerEntries.length;
-            this.applyDefaultWorldMapView(map);
         },
 
         getMapMarkerEntry(index) {
@@ -215,21 +214,6 @@
                     shape.node.setAttribute("r", String(shape.isHovered ? nextHover : nextInitial));
                 }
             });
-        },
-
-        applyDefaultWorldMapView(map) {
-            if (!map?.regions?.RU?.element?.shape) {
-                return;
-            }
-
-            const bbox = map.regions.RU.element.shape.getBBox();
-            const easternEdge = bbox.x + bbox.width;
-            const zoomFactor = 1.14;
-            const nextScale = map.scale * zoomFactor;
-            const viewportWidth = map._width / nextScale;
-            map.scale = nextScale;
-            map.transX = viewportWidth - easternEdge;
-            map._applyTransform();
         },
 
         getIso2ForCountry(countryName, countryCodes) {

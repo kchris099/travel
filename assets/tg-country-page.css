@@ -89,7 +89,7 @@ body.tg-country-v2 .hero-mosaic::after {
 body.tg-country-v2 .hero__content {
     position: relative;
     z-index: 3;
-    width: min(100%, 1480px);
+    width: min(100%, 1280px);
     min-height: max(760px, 100svh);
     margin-inline: auto;
     padding: clamp(8.5rem, 14vh, 11rem) clamp(1.25rem, 4vw, 4rem) clamp(4rem, 7vh, 6rem);
@@ -118,7 +118,7 @@ body.tg-country-v2 .hero__title {
     --hero-title-char-size: 0.48;
     font-size: min(
         clamp(6rem, 17vw, 16rem),
-        calc((min(100vw, 1480px) - 8rem) / (var(--hero-title-chars) * var(--hero-title-char-size)))
+        calc((min(100vw, 1280px) - 8rem) / (var(--hero-title-chars) * var(--hero-title-char-size)))
     );
     font-size: min(
         clamp(6rem, 17vw, 16rem),

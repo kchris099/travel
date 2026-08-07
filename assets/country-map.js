@@ -1945,6 +1945,9 @@
             mapRoot.addEventListener(
                 "wheel",
                 (event) => {
+                    if (!event.ctrlKey && !event.metaKey) {
+                        return;
+                    }
                     event.preventDefault();
                     const factor = event.deltaY < 0 ? ZOOM_STEP : 1 / ZOOM_STEP;
                     this.zoomByFactor(factor, event.clientX, event.clientY);

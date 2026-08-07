@@ -941,8 +941,9 @@ body.tg-destination-v3 .leaflet-marker-icon.tg-map-marker--active {
         grid-column: 1 / 7;
         grid-row: 2;
         align-self: center;
-        font-size: clamp(5.4rem, 26vw, 8rem);
-        font-size: clamp(2.25rem, min(26vw, calc(100cqi / (var(--destination-title-chars, 9) * .5))), 8rem);
+        min-width: 0;
+        max-width: 100%;
+        font-size: min(8rem, 26vw, calc(100cqi / (var(--destination-title-chars, 9) * .56)));
         line-height: .8;
         letter-spacing: -.065em;
     }
@@ -1068,8 +1069,7 @@ body.tg-destination-v3 .leaflet-marker-icon.tg-map-marker--active {
 
 @media (max-width: 420px) {
     body.tg-destination-v3 .destination-hero__title {
-        font-size: clamp(4.65rem, 25vw, 6.5rem);
-        font-size: clamp(2.15rem, min(25vw, calc(100cqi / (var(--destination-title-chars, 9) * .5))), 6.5rem);
+        font-size: min(6.5rem, 25vw, calc(100cqi / (var(--destination-title-chars, 9) * .56)));
     }
 }
 
